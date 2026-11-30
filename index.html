@@ -154,7 +154,7 @@
 <body>
 
   <div class="card">
-    <h2>✨ 音声 LED コントローラー ✨</h2>
+    <h2> 音声 LED コントローラー </h2>
     
     <div class="chara-wrapper">
       <img id="chara" src="chara04.webp" alt="キャラクター" class="chara-img">
@@ -162,7 +162,7 @@
 
     <div id="status" class="status">待機中...</div>
     
-    <div id="transcript" class="voice-text">「ルーモス / つけて」「ノックス / けして」と話してください</div>
+    <div id="transcript" class="voice-text">「ただいま / つけて」「けして」と話してください</div>
 
     <button id="mic-btn" class="btn-mic" onclick="startVoice()">🎤 音声認識スタート</button>
 
@@ -260,6 +260,7 @@
           lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
           lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
           lowerText.includes("点灯") || lowerText.includes("光らせ")
+           lowerText.includes("ただいま") || lowerText.includes("タダイマ")
         ) {
           setLed(1);
         } 
