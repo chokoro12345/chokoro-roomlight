@@ -3,145 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>音声ルームライト操作</title>
+  <title>音声認識 LED コントローラー</title>
   <style>
-    body {
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      background-color: #1a1a2e;
-      color: #ffffff;
-      text-align: center;
-    }
-    button {
-      width: 180px;
-      height: 180px;
-      border-radius: 50%;
-      border: none;
-      background-color: #e94560;
-      color: white;
-      font-size: 1.2rem;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
-      transition: transform 0.1s, background-color 0.2s;
-    }
-    button:active {
-      transform: scale(0.95);
-    }
-    button.listening {
-      background-color: #0f3460;
-      box-shadow: 0 0 20px #4ea8de;
-    }
-    #status {
-      margin-top: 24px;
-      font-size: 1.1rem;
-      min-height: 1.5em;
-    }
-    #transcript {
-      margin-top: 12px;
-      color: #a0a0b0;
-      font-size: 0.95rem;
-    }
+    body { font-family: sans-serif; text-align: center; padding-top: 40px; background-color: #f5f5f5; }
+    .card { background: white; max-width: 340px; margin: 0 auto; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .status { font-size: 32px; font-weight: bold; margin: 15px 0; color: #666; }
+    .voice-text { font-size: 15px; color: #333; min-height: 24px; margin: 10px 0; background: #eee; padding: 8px; border-radius: 6px; }
+    button { font-size: 18px; font-weight: bold; padding: 14px 24px; border: none; border-radius: 8px; cursor: pointer; color: white; width: 100%; margin-top: 10px; }
+    .btn-mic { background-color: #2196F3; }
+    .btn-mic.listening { background-color: #ff9800; }
+    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+    .btn-on { background-color: #4CAF50; }
+    .btn-off { background-color: #f44336; }
   </style>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
 <body>
 
-  <button id="micBtn">タップして話す</button>
-  <div id="status">待機中</div>
-  <div id="transcript">「電気をつけて」「赤にして」など</div>
+  <div class="card">
+    <h2>音声 LED 操作</h2>
+    <div id="status" class="status">待機中...</div>
+    
+    <!-- 認識した言葉を表示するエリア -->
+    <div id="transcript" class="voice-text">「ルーモス / つけて」「ノックス / けして」と話してください</div>
 
-  <!-- Firebase SDK (v10) をCDNから読み込み -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    <!-- 音声認識開始ボタン -->
+    <button id="mic-btn" class="btn-mic" onclick="startVoice()">🎤 音声認識スタート</button>
 
-    // ★1. 担当者からもらったFirebase設定をここに貼り付ける
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+    <!-- 手動切り替え用ボタン -->
+    <div class="btn-group">
+      <button class="btn-on" onclick="setLed(1)">ON</button>
+      <button class="btn-off" onclick="setLed(0)">OFF</button>
+    </div>
+  </div>
+
+  <script>
+    // ★ご自身のFirebase設定情報に書き換えてください
+      const firebaseConfig = {
+      apiKey: "AIzaSyBE7Vif9HqCAjIDlmBeL5pXQZZAt0yAhlA",
+      authDomain: "esp32-22153.firebaseapp.com",
+      databaseURL: "https://esp32-22153-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "esp32-22153",
+      storageBucket: "esp32-22153.firebasestorage.app",
+      messagingSenderId: "410683779282",
+      appId: "1:410683779282:web:50763c2f894903cb13a50b"
     };
 
-    // Firebase初期化
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    firebase.initializeApp(firebaseConfig);
+    const ledRef = firebase.database().ref('/led_status');
 
-    // 画面要素の取得
-    const micBtn = document.getElementById('micBtn');
-    const statusDiv = document.getElementById('status');
-    const transcriptDiv = document.getElementById('transcript');
 
-    // 音声認識のセットアップ
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      statusDiv.textContent = "このブラウザは音声認識に対応していません";
+    // Firebaseへ値を送信
+    function setLed(val) {
+      ledRef.set(val);
     }
 
+    // Firebaseの値を監視して画面表示を更新
+    ledRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      const statusEl = document.getElementById('status');
+      if (val === 1) {
+        statusEl.textContent = "ON（点灯）";
+        statusEl.style.color = "#4CAF50";
+      } else {
+        statusEl.textContent = "OFF（消灯）";
+        statusEl.style.color = "#f44336";
+      }
+    });
+
+    // --- 音声認識の処理 (Web Speech API) ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
     recognition.lang = 'ja-JP';
     recognition.interimResults = false;
 
-    // ボタンを押したら音声認識スタート
-    micBtn.addEventListener('click', () => {
-      recognition.start();
-      micBtn.classList.add('listening');
-      micBtn.textContent = "聞き取り中...";
-      statusDiv.textContent = "話しかけてください";
-    });
+    const micBtn = document.getElementById('mic-btn');
+    const transcriptEl = document.getElementById('transcript');
 
-    // 音声認識が終了したとき
-    recognition.onend = () => {
-      micBtn.classList.remove('listening');
-      micBtn.textContent = "タップして話す";
+    function startVoice() {
+      recognition.start();
+    }
+
+    // 録音開始時
+    recognition.onstart = () => {
+      micBtn.textContent = "聞き取り中... 話してください";
+      micBtn.classList.add("listening");
     };
 
-    // 音声がテキストに変換されたとき
+    // 音声を認識した時
     recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
-      transcriptDiv.textContent = `認識結果: 「${text}」`;
-      handleCommand(text);
+      transcriptEl.textContent = "認識結果: 「" + text + "」";
+
+      const lowerText = text.toLowerCase();
+
+      // 点灯キーワード（「ルーモス」と「つけて」系の両方）
+      if (
+        lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
+        lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
+        lowerText.includes("点灯") || lowerText.includes("光らせ")
+      ) {
+        setLed(1);
+      } 
+      // 消灯キーワード（「ノックス」と「消して」系の両方）
+      else if (
+        lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
+        lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
+        lowerText.includes("off") || lowerText.includes("消灯")
+      ) {
+        setLed(0);
+      }
     };
 
-    // ★2. 認識した言葉に応じてFirebaseの値を書き換える（相手の仕様に合わせる）
-    function handleCommand(text) {
-      const lightRef = ref(db, 'light'); // 書き込むパス（例: 'light'）
-      let updateData = {};
+    // 録音終了時
+    recognition.onend = () => {
+      micBtn.textContent = "🎤 音声認識スタート";
+      micBtn.classList.remove("listening");
+    };
 
-      if (text.includes('つけて') || text.includes('オン')) {
-        updateData = { power: 'on' };
-        statusDiv.textContent = "💡 ライトをONにしました";
-      } else if (text.includes('消して') || text.includes('オフ')) {
-        updateData = { power: 'off' };
-        statusDiv.textContent = "🌙 ライトをOFFにしました";
-      } else if (text.includes('赤')) {
-        updateData = { power: 'on', color: '#ff0000' };
-        statusDiv.textContent = "🔴 赤色に変更しました";
-      } else if (text.includes('青')) {
-        updateData = { power: 'on', color: '#0000ff' };
-        statusDiv.textContent = "🔵 青色に変更しました";
-      } else if (text.includes('白') || text.includes('通常')) {
-        updateData = { power: 'on', color: '#ffffff' };
-        statusDiv.textContent = "⚪ 白色に変更しました";
-      } else {
-        statusDiv.textContent = "❓ コマンドを認識できませんでした";
-        return;
-      }
-
-      // Firebaseへデータを送信
-      update(lightRef, updateData)
-        .catch((error) => {
-          statusDiv.textContent = "送信エラー: " + error.message;
-        });
-    }
+    // エラー時
+    recognition.onerror = (event) => {
+      transcriptEl.textContent = "エラー: " + event.error + "（HTTPS環境か確認してください）";
+    };
   </script>
+
 </body>
 </html>
