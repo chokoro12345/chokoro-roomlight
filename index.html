@@ -5,9 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>音声認識 LED コントローラー</title>
   <style>
-    body { font-family: sans-serif; text-align: center; padding-top: 40px; background-color: #f5f5f5; }
+    body { font-family: sans-serif; text-align: center; padding-top: 30px; background-color: #f5f5f5; }
     .card { background: white; max-width: 340px; margin: 0 auto; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    .status { font-size: 32px; font-weight: bold; margin: 15px 0; color: #666; }
+    
+    /* キャラクター画像のスタイル */
+    .chara-img {
+      width: 140px;
+      height: auto;
+      margin: 5px auto;
+      display: block;
+      transition: filter 0.3s, transform 0.3s;
+      filter: brightness(0.7); /* 初期状態（OFF時）は少し暗め */
+    }
+    /* ON（点灯）時のアニメーション・発光演出 */
+    .chara-img.on {
+      filter: brightness(1.05) drop-shadow(0 0 12px rgba(255, 215, 0, 0.8));
+      transform: scale(1.05);
+    }
+
+    .status { font-size: 28px; font-weight: bold; margin: 10px 0; color: #666; }
     .voice-text { font-size: 15px; color: #333; min-height: 24px; margin: 10px 0; background: #eee; padding: 8px; border-radius: 6px; }
     button { font-size: 18px; font-weight: bold; padding: 14px 24px; border: none; border-radius: 8px; cursor: pointer; color: white; width: 100%; margin-top: 10px; }
     .btn-mic { background-color: #2196F3; }
@@ -25,6 +41,10 @@
 
   <div class="card">
     <h2>音声 LED 操作</h2>
+    
+    <!-- キャラクター画像を表示 -->
+    <img id="chara" src="chara04.webp" alt="キャラクター" class="chara-img">
+
     <div id="status" class="status">待機中...</div>
     
     <!-- 認識した言葉を表示するエリア -->
@@ -41,8 +61,7 @@
   </div>
 
   <script>
-    // ★ご自身のFirebase設定情報に書き換えてください
-      const firebaseConfig = {
+    const firebaseConfig = {
       apiKey: "AIzaSyBE7Vif9HqCAjIDlmBeL5pXQZZAt0yAhlA",
       authDomain: "esp32-22153.firebaseapp.com",
       databaseURL: "https://esp32-22153-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -55,22 +74,25 @@
     firebase.initializeApp(firebaseConfig);
     const ledRef = firebase.database().ref('/led_status');
 
-
     // Firebaseへ値を送信
     function setLed(val) {
       ledRef.set(val);
     }
 
-    // Firebaseの値を監視して画面表示を更新
+    // Firebaseの値を監視して画面表示とキャラクターを更新
     ledRef.on('value', (snapshot) => {
       const val = snapshot.val();
       const statusEl = document.getElementById('status');
+      const charaEl = document.getElementById('chara');
+      
       if (val === 1) {
         statusEl.textContent = "ON（点灯）";
         statusEl.style.color = "#4CAF50";
+        charaEl.classList.add("on"); // キャラクターを光らせる
       } else {
         statusEl.textContent = "OFF（消灯）";
         statusEl.style.color = "#f44336";
+        charaEl.classList.remove("on"); // キャラクターを暗く戻す
       }
     });
 
@@ -87,20 +109,17 @@
       recognition.start();
     }
 
-    // 録音開始時
     recognition.onstart = () => {
       micBtn.textContent = "聞き取り中... 話してください";
       micBtn.classList.add("listening");
     };
 
-    // 音声を認識した時
     recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
       transcriptEl.textContent = "認識結果: 「" + text + "」";
 
       const lowerText = text.toLowerCase();
 
-      // 点灯キーワード（「ルーモス」と「つけて」系の両方）
       if (
         lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
         lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
@@ -108,7 +127,6 @@
       ) {
         setLed(1);
       } 
-      // 消灯キーワード（「ノックス」と「消して」系の両方）
       else if (
         lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
         lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
@@ -118,13 +136,11 @@
       }
     };
 
-    // 録音終了時
     recognition.onend = () => {
       micBtn.textContent = "🎤 音声認識スタート";
       micBtn.classList.remove("listening");
     };
 
-    // エラー時
     recognition.onerror = (event) => {
       transcriptEl.textContent = "エラー: " + event.error + "（HTTPS環境か確認してください）";
     };
