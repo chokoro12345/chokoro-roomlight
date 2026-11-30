@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音声ルームライト操作</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      text-align: center;
+    }
+    button {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: none;
+      background-color: #e94560;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    button.listening {
+      background-color: #0f3460;
+      box-shadow: 0 0 20px #4ea8de;
+    }
+    #status {
+      margin-top: 24px;
+      font-size: 1.1rem;
+      min-height: 1.5em;
+    }
+    #transcript {
+      margin-top: 12px;
+      color: #a0a0b0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <button id="micBtn">タップして話す</button>
+  <div id="status">待機中</div>
+  <div id="transcript">「電気をつけて」「赤にして」など</div>
+
+  <!-- Firebase SDK (v10) をCDNから読み込み -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    // ★1. 担当者からもらったFirebase設定をここに貼り付ける
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Firebase初期化
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // 画面要素の取得
+    const micBtn = document.getElementById('micBtn');
+    const statusDiv = document.getElementById('status');
+    const transcriptDiv = document.getElementById('transcript');
+
+    // 音声認識のセットアップ
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      statusDiv.textContent = "このブラウザは音声認識に対応していません";
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'ja-JP';
+    recognition.interimResults = false;
+
+    // ボタンを押したら音声認識スタート
+    micBtn.addEventListener('click', () => {
+      recognition.start();
+      micBtn.classList.add('listening');
+      micBtn.textContent = "聞き取り中...";
+      statusDiv.textContent = "話しかけてください";
+    });
+
+    // 音声認識が終了したとき
+    recognition.onend = () => {
+      micBtn.classList.remove('listening');
+      micBtn.textContent = "タップして話す";
+    };
+
+    // 音声がテキストに変換されたとき
+    recognition.onresult = (event) => {
+      const text = event.results[0][0].transcript;
+      transcriptDiv.textContent = `認識結果: 「${text}」`;
+      handleCommand(text);
+    };
+
+    // ★2. 認識した言葉に応じてFirebaseの値を書き換える（相手の仕様に合わせる）
+    function handleCommand(text) {
+      const lightRef = ref(db, 'light'); // 書き込むパス（例: 'light'）
+      let updateData = {};
+
+      if (text.includes('つけて') || text.includes('オン')) {
+        updateData = { power: 'on' };
+        statusDiv.textContent = "💡 ライトをONにしました";
+      } else if (text.includes('消して') || text.includes('オフ')) {
+        updateData = { power: 'off' };
+        statusDiv.textContent = "🌙 ライトをOFFにしました";
+      } else if (text.includes('赤')) {
+        updateData = { power: 'on', color: '#ff0000' };
+        statusDiv.textContent = "🔴 赤色に変更しました";
+      } else if (text.includes('青')) {
+        updateData = { power: 'on', color: '#0000ff' };
+        statusDiv.textContent = "🔵 青色に変更しました";
+      } else if (text.includes('白') || text.includes('通常')) {
+        updateData = { power: 'on', color: '#ffffff' };
+        statusDiv.textContent = "⚪ 白色に変更しました";
+      } else {
+        statusDiv.textContent = "❓ コマンドを認識できませんでした";
+        return;
+      }
+
+      // Firebaseへデータを送信
+      update(lightRef, updateData)
+        .catch((error) => {
+          statusDiv.textContent = "送信エラー: " + error.message;
+        });
+    }
+  </script>
+</body>
+</html>
