@@ -256,21 +256,13 @@
 
         const lowerText = text.toLowerCase();
 
-        if (
-          lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
-          lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
-          lowerText.includes("点灯") || lowerText.includes("光らせ")　||
-          lowerText.includes("ただいま") || lowerText.includes("タダイマ")
-        ) {
-          setLed(1);
-        } 
-        else if (
-          lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
-          lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
-          lowerText.includes("off") || lowerText.includes("消灯")
-        ) {
-          setLed(0);
-        }
+      if (lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
+        setColor("blue"); // 「ルーモス」または「青」で青色点灯
+      } else if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
+        setColor("red");
+      } else if (lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ")) {
+        setColor("off");
+      }
       };
 
       recognition.onend = () => {
