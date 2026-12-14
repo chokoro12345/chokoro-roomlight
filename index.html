@@ -13,12 +13,13 @@
       font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
       text-align: center;
       margin: 0;
-      padding: 30px 15px;
+      padding: 25px 15px;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: background 0.8s ease;
+      /* OFF時：夜空のダークネイビー */
       background-color: #141829;
       background-image: 
         radial-gradient(circle at 20% 20%, rgba(56, 182, 255, 0.15) 0%, transparent 40%),
@@ -27,6 +28,7 @@
       background-size: 100% 100%, 100% 100%, 36px 36px;
     }
 
+    /* ON（通常・白/暖色）時 */
     body.light-on {
       background-color: #fef9e7;
       background-image: 
@@ -36,12 +38,30 @@
       background-size: 100% 100%, 100% 100%, 36px 36px;
     }
 
+    /* ON（赤色）時 */
+    body.light-on.color-red {
+      background-color: #ffebee;
+      background-image: 
+        radial-gradient(circle at 50% 30%, rgba(255, 82, 82, 0.45) 0%, transparent 65%),
+        radial-gradient(rgba(244, 67, 54, 0.3) 2px, transparent 2px);
+      background-size: 100% 100%, 36px 36px;
+    }
+
+    /* ON（青色）時 */
+    body.light-on.color-blue {
+      background-color: #e3f2fd;
+      background-image: 
+        radial-gradient(circle at 50% 30%, rgba(41, 182, 246, 0.45) 0%, transparent 65%),
+        radial-gradient(rgba(33, 150, 243, 0.3) 2px, transparent 2px);
+      background-size: 100% 100%, 36px 36px;
+    }
+
     .card {
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       width: 100%;
       max-width: 350px;
-      padding: 28px 22px;
+      padding: 24px 20px;
       border-radius: 24px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       border: 2px solid rgba(255, 255, 255, 0.6);
@@ -52,34 +72,49 @@
       box-shadow: 0 10px 35px rgba(255, 193, 7, 0.45);
       border-color: #ffe082;
     }
+    body.light-on.color-red .card {
+      box-shadow: 0 10px 35px rgba(244, 67, 54, 0.4);
+      border-color: #ef9a9a;
+    }
+    body.light-on.color-blue .card {
+      box-shadow: 0 10px 35px rgba(33, 150, 243, 0.4);
+      border-color: #90caf9;
+    }
 
     h2 {
-      margin: 0 0 10px;
-      font-size: 20px;
+      margin: 0 0 8px;
+      font-size: 19px;
       color: #333;
       letter-spacing: 0.05em;
     }
     
     .chara-wrapper {
       position: relative;
-      height: 155px;
+      height: 145px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 5px 0;
+      margin: 4px 0;
     }
 
     .chara-img {
-      width: 135px;
+      width: 130px;
       height: auto;
       transition: filter 0.4s ease, transform 0.4s ease;
       filter: brightness(0.75);
       animation: float 3.2s ease-in-out infinite;
     }
 
+    /* キャラクターの発光オーラ（色連動） */
     .chara-img.on {
-      filter: brightness(1.05) drop-shadow(0 0 16px rgba(255, 215, 0, 0.9)) drop-shadow(0 0 6px rgba(56, 182, 255, 0.6));
+      filter: brightness(1.05) drop-shadow(0 0 16px rgba(255, 215, 0, 0.9));
       transform: scale(1.06);
+    }
+    .chara-img.on.red {
+      filter: brightness(1.05) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95));
+    }
+    .chara-img.on.blue {
+      filter: brightness(1.05) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95));
     }
 
     @keyframes float {
@@ -88,17 +123,17 @@
     }
 
     .status {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: bold;
-      margin: 8px 0;
+      margin: 6px 0;
       color: #666;
     }
 
     .voice-text {
-      font-size: 14px;
+      font-size: 13.5px;
       color: #444;
       min-height: 24px;
-      margin: 12px 0;
+      margin: 10px 0;
       background: #f0f4f8;
       padding: 10px;
       border-radius: 12px;
@@ -107,15 +142,15 @@
     }
 
     button {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: bold;
-      padding: 14px 20px;
+      padding: 13px 16px;
       border: none;
       border-radius: 14px;
       cursor: pointer;
       color: white;
       width: 100%;
-      margin-top: 10px;
+      margin-top: 8px;
       transition: transform 0.1s, box-shadow 0.2s;
     }
 
@@ -126,6 +161,8 @@
     .btn-mic {
       background: linear-gradient(135deg, #29b6f6, #0288d1);
       box-shadow: 0 4px 12px rgba(2, 136, 209, 0.35);
+      font-size: 17px;
+      padding: 14px;
     }
     .btn-mic.listening {
       background: linear-gradient(135deg, #ffa726, #f57c00);
@@ -134,16 +171,24 @@
 
     .btn-group {
       display: flex;
-      gap: 10px;
-      margin-top: 12px;
+      gap: 8px;
+      margin-top: 10px;
     }
     .btn-on {
       background: linear-gradient(135deg, #66bb6a, #388e3c);
-      box-shadow: 0 4px 10px rgba(56, 142, 60, 0.3);
+      box-shadow: 0 3px 8px rgba(56, 142, 60, 0.3);
     }
     .btn-off {
       background: linear-gradient(135deg, #78909c, #455a64);
-      box-shadow: 0 4px 10px rgba(69, 90, 100, 0.3);
+      box-shadow: 0 3px 8px rgba(69, 90, 100, 0.3);
+    }
+    .btn-red {
+      background: linear-gradient(135deg, #ef5350, #d32f2f);
+      box-shadow: 0 3px 8px rgba(211, 47, 47, 0.3);
+    }
+    .btn-blue {
+      background: linear-gradient(135deg, #42a5f5, #1976d2);
+      box-shadow: 0 3px 8px rgba(25, 118, 210, 0.3);
     }
   </style>
 
@@ -154,7 +199,7 @@
 <body>
 
   <div class="card">
-    <h2> 音声 LED コントローラー </h2>
+    <h2>✨ 音声 LED コントローラー ✨</h2>
     
     <div class="chara-wrapper">
       <img id="chara" src="chara04.webp" alt="キャラクター" class="chara-img">
@@ -162,13 +207,20 @@
 
     <div id="status" class="status">待機中...</div>
     
-    <div id="transcript" class="voice-text">「ただいま / つけて」「けして」と話してください</div>
+    <div id="transcript" class="voice-text">「つけて / けして」「赤 / 青 / 白」と話してください</div>
 
     <button id="mic-btn" class="btn-mic" onclick="startVoice()">🎤 音声認識スタート</button>
 
+    <!-- ON / OFF 手動ボタン -->
     <div class="btn-group">
       <button class="btn-on" onclick="setLed(1)">💡 ON</button>
       <button class="btn-off" onclick="setLed(0)">🌙 OFF</button>
+    </div>
+
+    <!-- 色変更 手動ボタン -->
+    <div class="btn-group">
+      <button class="btn-red" onclick="setColor('red')">🔴 赤にする</button>
+      <button class="btn-blue" onclick="setColor('blue')">🔵 青にする</button>
     </div>
   </div>
 
@@ -185,44 +237,90 @@
 
     firebase.initializeApp(firebaseConfig);
     const ledRef = firebase.database().ref('/led_status');
+    const colorRef = firebase.database().ref('/led_color');
     const transcriptEl = document.getElementById('transcript');
 
-    // 画面の見た目（背景・文字・キャラ）を切り替える関数
-    function updateUI(val) {
+    let currentStatus = 0;
+    let currentColor = 'white';
+
+    // 画面の見た目（背景・文字・キャラ）を更新する関数
+    function updateUI() {
       const statusEl = document.getElementById('status');
       const charaEl = document.getElementById('chara');
       
-      if (val === 1) {
-        statusEl.textContent = "ON（点灯）";
-        statusEl.style.color = "#f57c00";
-        charaEl.classList.add("on");
+      // クラスを一旦リセット
+      document.body.classList.remove("light-on", "color-red", "color-blue");
+      charaEl.classList.remove("on", "red", "blue");
+
+      if (currentStatus === 1) {
         document.body.classList.add("light-on");
+        charaEl.classList.add("on");
+
+        if (currentColor === 'red') {
+          statusEl.textContent = "ON（赤色点灯）";
+          statusEl.style.color = "#d32f2f";
+          document.body.classList.add("color-red");
+          charaEl.classList.add("red");
+        } else if (currentColor === 'blue') {
+          statusEl.textContent = "ON（青色点灯）";
+          statusEl.style.color = "#1976d2";
+          document.body.classList.add("color-blue");
+          charaEl.classList.add("blue");
+        } else {
+          statusEl.textContent = "ON（通常点灯）";
+          statusEl.style.color = "#f57c00";
+        }
       } else {
         statusEl.textContent = "OFF（消灯）";
         statusEl.style.color = "#546e7a";
-        charaEl.classList.remove("on");
-        document.body.classList.remove("light-on");
       }
     }
 
-    // Firebaseへ値を送信（エラーがあれば画面に表示）
+    // ON/OFFをFirebaseへ送信
     function setLed(val) {
-      updateUI(val); // 先に画面の見た目を切り替える
+      currentStatus = val;
+      updateUI();
       ledRef.set(val).catch((error) => {
         transcriptEl.textContent = "Firebase送信エラー: " + error.message;
         transcriptEl.style.color = "#d32f2f";
       });
     }
 
-    // Firebaseの値を監視（エラーがあれば画面に表示）
+    // 色をFirebaseへ送信（色指定時は自動でONにする）
+    function setColor(colorName) {
+      currentStatus = 1;
+      currentColor = colorName;
+      updateUI();
+
+      ledRef.set(1).catch((error) => {
+        transcriptEl.textContent = "Firebase送信エラー: " + error.message;
+        transcriptEl.style.color = "#d32f2f";
+      });
+      colorRef.set(colorName).catch((error) => {
+        transcriptEl.textContent = "Firebase色送信エラー: " + error.message;
+        transcriptEl.style.color = "#d32f2f";
+      });
+    }
+
+    // FirebaseのON/OFF値を監視
     ledRef.on('value', (snapshot) => {
       const val = snapshot.val();
       if (val !== null) {
-        updateUI(val);
+        currentStatus = val;
+        updateUI();
       }
     }, (error) => {
       transcriptEl.textContent = "Firebase読込エラー: " + error.message;
       transcriptEl.style.color = "#d32f2f";
+    });
+
+    // Firebaseの色データを監視
+    colorRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (val !== null) {
+        currentColor = val;
+        updateUI();
+      }
     });
 
     // --- 音声認識の処理 (Web Speech API) ---
@@ -239,9 +337,7 @@
       window.startVoice = function() {
         try {
           recognition.start();
-        } catch (e) {
-          // すでに起動中の場合のエラー無視
-        }
+        } catch (e) {}
       };
 
       recognition.onstart = () => {
@@ -256,13 +352,32 @@
 
         const lowerText = text.toLowerCase();
 
-      if (lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
-        setColor("blue"); // 「ルーモス」または「青」で青色点灯
-      } else if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
-        setColor("red");
-      } else if (lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ")) {
-        setColor("off");
-      }
+        // 1. 色の判定（赤・青・白）
+        if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
+          setColor('red');
+        } 
+        else if (lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
+          setColor('blue');
+        } 
+        else if (lowerText.includes("白") || lowerText.includes("しろ") || lowerText.includes("ホワイト") || lowerText.includes("white") || lowerText.includes("通常") || lowerText.includes("戻して")) {
+          setColor('white');
+        }
+        // 2. 点灯キーワード
+        else if (
+          lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
+          lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
+          lowerText.includes("点灯") || lowerText.includes("光らせ")
+        ) {
+          setLed(1);
+        } 
+        // 3. 消灯キーワード
+        else if (
+          lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
+          lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
+          lowerText.includes("off") || lowerText.includes("消灯")
+        ) {
+          setLed(0);
+        }
       };
 
       recognition.onend = () => {
