@@ -28,7 +28,7 @@
       background-size: 100% 100%, 100% 100%, 36px 36px;
     }
 
-    /* ON（通常・白/暖色）時 */
+    /* ON（白色・通常）時 */
     body.light-on {
       background-color: #fef9e7;
       background-image: 
@@ -56,6 +56,15 @@
       background-size: 100% 100%, 36px 36px;
     }
 
+    /* ON（緑色）時 */
+    body.light-on.color-green {
+      background-color: #e8f5e9;
+      background-image: 
+        radial-gradient(circle at 50% 30%, rgba(102, 187, 106, 0.45) 0%, transparent 65%),
+        radial-gradient(rgba(76, 175, 80, 0.3) 2px, transparent 2px);
+      background-size: 100% 100%, 36px 36px;
+    }
+
     .card {
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
@@ -80,6 +89,10 @@
       box-shadow: 0 10px 35px rgba(33, 150, 243, 0.4);
       border-color: #90caf9;
     }
+    body.light-on.color-green .card {
+      box-shadow: 0 10px 35px rgba(76, 175, 80, 0.4);
+      border-color: #a5d6a7;
+    }
 
     h2 {
       margin: 0 0 8px;
@@ -90,7 +103,7 @@
     
     .chara-wrapper {
       position: relative;
-      height: 145px;
+      height: 140px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -98,7 +111,7 @@
     }
 
     .chara-img {
-      width: 130px;
+      width: 125px;
       height: auto;
       transition: filter 0.4s ease, transform 0.4s ease;
       filter: brightness(0.75);
@@ -115,6 +128,9 @@
     }
     .chara-img.on.blue {
       filter: brightness(1.05) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95));
+    }
+    .chara-img.on.green {
+      filter: brightness(1.05) drop-shadow(0 0 18px rgba(76, 175, 80, 0.95));
     }
 
     @keyframes float {
@@ -144,7 +160,7 @@
     button {
       font-size: 16px;
       font-weight: bold;
-      padding: 13px 16px;
+      padding: 13px 14px;
       border: none;
       border-radius: 14px;
       cursor: pointer;
@@ -172,11 +188,23 @@
     .btn-group {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
+
+    /* 色ボタン用の2列グリッド */
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .color-grid button {
+      margin-top: 0;
+    }
+
     .btn-on {
-      background: linear-gradient(135deg, #66bb6a, #388e3c);
-      box-shadow: 0 3px 8px rgba(56, 142, 60, 0.3);
+      background: linear-gradient(135deg, #ffb300, #fb8c00);
+      box-shadow: 0 3px 8px rgba(251, 140, 0, 0.3);
     }
     .btn-off {
       background: linear-gradient(135deg, #78909c, #455a64);
@@ -189,6 +217,16 @@
     .btn-blue {
       background: linear-gradient(135deg, #42a5f5, #1976d2);
       box-shadow: 0 3px 8px rgba(25, 118, 210, 0.3);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #66bb6a, #388e3c);
+      box-shadow: 0 3px 8px rgba(56, 142, 60, 0.3);
+    }
+    .btn-white {
+      background: linear-gradient(135deg, #ffffff, #eceff1);
+      color: #37474f;
+      border: 1px solid #cfd8dc;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
     }
   </style>
 
@@ -207,7 +245,7 @@
 
     <div id="status" class="status">待機中...</div>
     
-    <div id="transcript" class="voice-text">「つけて / けして」「赤 / 青 / 白」と話してください</div>
+    <div id="transcript" class="voice-text">「つけて / けして」「赤 / 青 / 緑 / 白」と話してください</div>
 
     <button id="mic-btn" class="btn-mic" onclick="startVoice()">🎤 音声認識スタート</button>
 
@@ -217,10 +255,12 @@
       <button class="btn-off" onclick="setLed(0)">🌙 OFF</button>
     </div>
 
-    <!-- 色変更 手動ボタン -->
-    <div class="btn-group">
+    <!-- 色変更 手動ボタン（赤・青・緑・白） -->
+    <div class="color-grid">
       <button class="btn-red" onclick="setColor('red')">🔴 赤にする</button>
       <button class="btn-blue" onclick="setColor('blue')">🔵 青にする</button>
+      <button class="btn-green" onclick="setColor('green')">🟢 緑にする</button>
+      <button class="btn-white" onclick="setColor('white')">⚪ 白にする</button>
     </div>
   </div>
 
@@ -249,8 +289,8 @@
       const charaEl = document.getElementById('chara');
       
       // クラスを一旦リセット
-      document.body.classList.remove("light-on", "color-red", "color-blue");
-      charaEl.classList.remove("on", "red", "blue");
+      document.body.classList.remove("light-on", "color-red", "color-blue", "color-green");
+      charaEl.classList.remove("on", "red", "blue", "green");
 
       if (currentStatus === 1) {
         document.body.classList.add("light-on");
@@ -266,8 +306,13 @@
           statusEl.style.color = "#1976d2";
           document.body.classList.add("color-blue");
           charaEl.classList.add("blue");
+        } else if (currentColor === 'green') {
+          statusEl.textContent = "ON（緑色点灯）";
+          statusEl.style.color = "#388e3c";
+          document.body.classList.add("color-green");
+          charaEl.classList.add("green");
         } else {
-          statusEl.textContent = "ON（通常点灯）";
+          statusEl.textContent = "ON（白色点灯）";
           statusEl.style.color = "#f57c00";
         }
       } else {
@@ -352,12 +397,15 @@
 
         const lowerText = text.toLowerCase();
 
-        // 1. 色の判定（赤・青・白）
+        // 1. 色の判定（赤・青・緑・白）
         if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
           setColor('red');
         } 
         else if (lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
           setColor('blue');
+        } 
+        else if (lowerText.includes("緑") || lowerText.includes("みどり") || lowerText.includes("グリーン") || lowerText.includes("green")) {
+          setColor('green');
         } 
         else if (lowerText.includes("白") || lowerText.includes("しろ") || lowerText.includes("ホワイト") || lowerText.includes("white") || lowerText.includes("通常") || lowerText.includes("戻して")) {
           setColor('white');
