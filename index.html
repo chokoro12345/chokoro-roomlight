@@ -140,4 +140,151 @@
         if (currentColor === 'red') {
           statusEl.textContent = "ON（赤色点灯）";
           statusEl.style.color = "#d32f2f";
-          document.body.
+          document.body.classList.add("color-red");
+        } else if (currentColor === 'blue') {
+          statusEl.textContent = "ON（青色点灯）";
+          statusEl.style.color = "#1976d2";
+          document.body.classList.add("color-blue");
+        } else if (currentColor === 'green') {
+          statusEl.textContent = "ON（緑色点灯）";
+          statusEl.style.color = "#388e3c";
+          document.body.classList.add("color-green");
+        } else if (currentColor === 'rainbow') {
+          statusEl.textContent = "✨ ON（レインボー）✨";
+          statusEl.style.color = "#9c27b0";
+          document.body.classList.add("color-rainbow");
+        } else {
+          statusEl.textContent = "ON（白色点灯）";
+          statusEl.style.color = "#f57c00";
+        }
+      } else {
+        statusEl.textContent = "OFF（消灯）";
+        statusEl.style.color = "#546e7a";
+      }
+    }
+
+    // Firebase接続
+    let ledRef = null;
+    let colorRef = null;
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBE7Vif9HqCAjIDlmBeL5pXQZZAt0yAhlA",
+        authDomain: "esp32-22153.firebaseapp.com",
+        databaseURL: "https://esp32-22153-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "esp32-22153",
+        storageBucket: "esp32-22153.firebasestorage.app",
+        messagingSenderId: "410683779282",
+        appId: "1:410683779282:web:50763c2f894903cb13a50b"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      ledRef = firebase.database().ref('/led_status');
+      colorRef = firebase.database().ref('/led_color');
+
+      ledRef.on('value', (snap) => {
+        if (snap.val() !== null) { currentStatus = snap.val(); updateUI(); }
+      });
+      colorRef.on('value', (snap) => {
+        if (snap.val() !== null) { currentColor = snap.val(); updateUI(); }
+      });
+    } catch (e) {
+      transcriptEl.textContent = "Firebase接続エラー: " + e.message;
+    }
+
+    function setLed(val) {
+      currentStatus = val;
+      updateUI();
+      if (ledRef) ledRef.set(val);
+    }
+
+    function setColor(c) {
+      currentStatus = 1;
+      currentColor = c;
+      updateUI();
+      if (ledRef) ledRef.set(1);
+      if (colorRef) colorRef.set(c);
+    }
+
+    // ボタンのイベント登録
+    document.getElementById('btn-on').onclick = () => setLed(1);
+    document.getElementById('btn-off').onclick = () => setLed(0);
+    document.getElementById('btn-red').onclick = () => setColor('red');
+    document.getElementById('btn-blue').onclick = () => setColor('blue');
+    document.getElementById('btn-green').onclick = () => setColor('green');
+    document.getElementById('btn-white').onclick = () => setColor('white');
+
+    // 音声認識の初期化
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      transcriptEl.textContent = "準備完了（このブラウザは音声認識非対応です）";
+    } else {
+      transcriptEl.textContent = "「つけて / けして」「赤 / 青 / 緑 / 白」と話してください";
+      let recognition = null;
+      let isListening = false;
+
+      micBtn.onclick = () => {
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ja-JP';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 5;
+
+        recognition.onstart = () => {
+          isListening = true;
+          micBtn.textContent = "🔴 聞き取り中... 話してください";
+          micBtn.classList.add("listening");
+          transcriptEl.textContent = "🎤 マイク起動中...";
+        };
+
+        recognition.onresult = (event) => {
+          const res = event.results[event.results.length - 1];
+          let matched = false;
+          for (let i = 0; i < res.length; i++) {
+            const t = res[i].transcript.replace(/[\s 。、！？!?.,]/g, "").toLowerCase();
+            if (t.includes("ルーモス") || t.includes("るーもす") || t.includes("lumos")) {
+              setColor('rainbow'); matched = true;
+            } else if (t.includes("赤") || t.includes("あか") || t.includes("垢") || t.includes("レッド") || t.includes("red")) {
+              setColor('red'); matched = true;
+            } else if (t.includes("青") || t.includes("あお") || t.includes("亜鉛") || t.includes("ブルー") || t.includes("blue")) {
+              setColor('blue'); matched = true;
+            } else if (t.includes("緑") || t.includes("みどり") || t.includes("グリーン") || t.includes("green")) {
+              setColor('green'); matched = true;
+            } else if (t.includes("白") || t.includes("しろ") || t.includes("城") || t.includes("ホワイト") || t.includes("white")) {
+              setColor('white'); matched = true;
+            } else if (t.includes("つけて") || t.includes("オン") || t.includes("on") || t.includes("点灯") || t.includes("ただいま")) {
+              setLed(1); matched = true;
+            } else if (t.includes("けして") || t.includes("消して") || t.includes("オフ") || t.includes("off") || t.includes("消灯") || t.includes("ノックス")) {
+              setLed(0); matched = true;
+            }
+            if (matched) {
+              transcriptEl.textContent = "✅ 認識: 「" + res[i].transcript + "」";
+              recognition.stop();
+              break;
+            }
+          }
+          if (!matched) {
+            transcriptEl.textContent = "聞き取り中: 「" + res[0].transcript + "」";
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.textContent = "🎤 音声認識スタート";
+          micBtn.classList.remove("listening");
+        };
+
+        recognition.onerror = (e) => {
+          isListening = false;
+          micBtn.textContent = "🎤 音声認識スタート";
+          micBtn.classList.remove("listening");
+          transcriptEl.textContent = "音声エラー: " + e.error;
+        };
+
+        recognition.start();
+      };
+    }
+  </script>
+</body>
+</html>
