@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      font-family: sans-serif;
       text-align: center;
       margin: 0;
       padding: 25px 15px;
@@ -15,127 +15,47 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.6s ease;
+      transition: background-color 0.5s ease;
       background-color: #141829;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(56, 182, 255, 0.18) 0%, transparent 65%),
-        radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px);
-      background-size: 100% 100%, 36px 36px;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
     }
-    body.light-on {
-      background-color: #fef9e7;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(255, 223, 100, 0.55) 0%, transparent 65%),
-        radial-gradient(rgba(255, 193, 7, 0.35) 2px, transparent 2px);
-      background-size: 100% 100%, 36px 36px;
-    }
-    body.light-on.color-red {
-      background-color: #ffebee;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(255, 82, 82, 0.45) 0%, transparent 65%),
-        radial-gradient(rgba(244, 67, 54, 0.3) 2px, transparent 2px);
-      background-size: 100% 100%, 36px 36px;
-    }
-    body.light-on.color-blue {
-      background-color: #e3f2fd;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(41, 182, 246, 0.45) 0%, transparent 65%),
-        radial-gradient(rgba(33, 150, 243, 0.3) 2px, transparent 2px);
-      background-size: 100% 100%, 36px 36px;
-    }
-    body.light-on.color-green {
-      background-color: #e8f5e9;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(102, 187, 106, 0.45) 0%, transparent 65%),
-        radial-gradient(rgba(76, 175, 80, 0.3) 2px, transparent 2px);
-      background-size: 100% 100%, 36px 36px;
-    }
-    /* 秘密の合言葉（レインボー）点灯時の背景アニメーション */
-    body.light-on.color-rainbow {
-      animation: rainbowBg 4s linear infinite;
-      background-image: 
-        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.65) 0%, transparent 65%),
-        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px);
-      background-size: 100% 100%, 36px 36px;
-    }
+    body.light-on { background-color: #fef9e7; }
+    body.light-on.color-red { background-color: #ffebee; }
+    body.light-on.color-blue { background-color: #e3f2fd; }
+    body.light-on.color-green { background-color: #e8f5e9; }
+    body.light-on.color-rainbow { animation: rainbowBg 4s linear infinite; }
 
     @keyframes rainbowBg {
-      0%   { background-color: #ffcdd2; }
-      20%  { background-color: #fff9c4; }
-      40%  { background-color: #c8e6c9; }
-      60%  { background-color: #b3e5fc; }
-      80%  { background-color: #e1bee7; }
+      0% { background-color: #ffcdd2; }
+      25% { background-color: #fff9c4; }
+      50% { background-color: #c8e6c9; }
+      75% { background-color: #b3e5fc; }
       100% { background-color: #ffcdd2; }
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.94);
       width: 100%;
       max-width: 350px;
       padding: 24px 20px;
       border-radius: 24px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.6);
-      transition: box-shadow 0.6s ease, border-color 0.6s ease;
-    }
-    body.light-on .card { box-shadow: 0 10px 35px rgba(255, 193, 7, 0.45); border-color: #ffe082; }
-    body.light-on.color-red .card { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.4); border-color: #ef9a9a; }
-    body.light-on.color-blue .card { box-shadow: 0 10px 35px rgba(33, 150, 243, 0.4); border-color: #90caf9; }
-    body.light-on.color-green .card { box-shadow: 0 10px 35px rgba(76, 175, 80, 0.4); border-color: #a5d6a7; }
-    body.light-on.color-rainbow .card {
-      animation: rainbowCard 4s linear infinite;
-    }
-
-    @keyframes rainbowCard {
-      0%   { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.5); border-color: #ef9a9a; }
-      25%  { box-shadow: 0 10px 35px rgba(255, 213, 79, 0.55); border-color: #ffe082; }
-      50%  { box-shadow: 0 10px 35px rgba(76, 175, 80, 0.5); border-color: #a5d6a7; }
-      75%  { box-shadow: 0 10px 35px rgba(33, 150, 243, 0.5); border-color: #90caf9; }
-      100% { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.5); border-color: #ef9a9a; }
-    }
-
-    h2 { margin: 0 0 8px; font-size: 19px; color: #333; letter-spacing: 0.05em; }
-    .chara-wrapper {
-      position: relative;
-      height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 4px 0;
     }
     .chara-img {
-      width: 125px;
+      width: 120px;
       height: auto;
-      transition: filter 0.4s ease, transform 0.4s ease;
+      margin: 5px auto;
+      display: block;
       filter: brightness(0.75);
-      animation: float 3.2s ease-in-out infinite;
+      transition: filter 0.3s;
     }
-    .chara-img.on { filter: brightness(1.05) drop-shadow(0 0 16px rgba(255, 215, 0, 0.9)); transform: scale(1.06); }
-    .chara-img.on.red { filter: brightness(1.05) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
-    .chara-img.on.blue { filter: brightness(1.05) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95)); }
-    .chara-img.on.green { filter: brightness(1.05) drop-shadow(0 0 18px rgba(76, 175, 80, 0.95)); }
-    .chara-img.on.rainbow {
-      animation: float 3.2s ease-in-out infinite, rainbowAura 3s linear infinite;
-    }
+    .chara-img.on { filter: brightness(1.05) drop-shadow(0 0 15px gold); }
 
-    @keyframes rainbowAura {
-      0%   { filter: brightness(1.08) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
-      25%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(255, 215, 0, 0.95)); }
-      50%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(76, 175, 80, 0.95)); }
-      75%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95)); }
-      100% { filter: brightness(1.08) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    .status { font-size: 24px; font-weight: bold; margin: 6px 0; color: #546e7a; }
+    .status { font-size: 24px; font-weight: bold; margin: 8px 0; color: #546e7a; }
     .voice-text {
       font-size: 13.5px;
-      color: #444;
+      color: #333;
       min-height: 48px;
       display: flex;
       align-items: center;
@@ -145,47 +65,30 @@
       padding: 10px;
       border-radius: 12px;
       border: 1px solid #dce6f0;
-      word-break: break-all;
     }
-
     button {
       font-size: 16px;
       font-weight: bold;
-      padding: 13px 14px;
+      padding: 13px;
       border: none;
       border-radius: 14px;
       cursor: pointer;
       color: white;
       width: 100%;
       margin-top: 8px;
-      transition: transform 0.1s, box-shadow 0.2s;
     }
-    button:active { transform: scale(0.97); }
-
-    .btn-mic {
-      background: linear-gradient(135deg, #29b6f6, #0288d1);
-      box-shadow: 0 4px 12px rgba(2, 136, 209, 0.35);
-      font-size: 17px;
-      padding: 14px;
-    }
-    .btn-mic.listening {
-      background: linear-gradient(135deg, #ffa726, #f57c00);
-      box-shadow: 0 4px 15px rgba(245, 124, 0, 0.45);
-    }
-
+    .btn-mic { background: #0288d1; font-size: 17px; padding: 14px; }
+    .btn-mic.listening { background: #f57c00; }
     .btn-group { display: flex; gap: 8px; margin-top: 8px; }
     .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .color-grid button { margin-top: 0; }
-
-    .btn-on { background: linear-gradient(135deg, #ffb300, #fb8c00); box-shadow: 0 3px 8px rgba(251, 140, 0, 0.3); }
-    .btn-off { background: linear-gradient(135deg, #78909c, #455a64); box-shadow: 0 3px 8px rgba(69, 90, 100, 0.3); }
-    .btn-red { background: linear-gradient(135deg, #ef5350, #d32f2f); box-shadow: 0 3px 8px rgba(211, 47, 47, 0.3); }
-    .btn-blue { background: linear-gradient(135deg, #42a5f5, #1976d2); box-shadow: 0 3px 8px rgba(25, 118, 210, 0.3); }
-    .btn-green { background: linear-gradient(135deg, #66bb6a, #388e3c); box-shadow: 0 3px 8px rgba(56, 142, 60, 0.3); }
-    .btn-white { background: linear-gradient(135deg, #ffffff, #eceff1); color: #37474f; border: 1px solid #cfd8dc; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); }
+    .btn-on { background: #fb8c00; }
+    .btn-off { background: #546e7a; }
+    .btn-red { background: #d32f2f; }
+    .btn-blue { background: #1976d2; }
+    .btn-green { background: #388e3c; }
+    .btn-white { background: #eceff1; color: #333; border: 1px solid #ccc; }
   </style>
-
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
@@ -193,171 +96,48 @@
 
   <div class="card">
     <h2>✨ 音声 LED コントローラー ✨</h2>
-    
-    <div class="chara-wrapper">
-      <img id="chara" src="chara04.webp" alt="キャラクター" class="chara-img">
-    </div>
-
+    <img id="chara" src="chara04.webp" alt="キャラクター" class="chara-img">
     <div id="status" class="status">OFF（消灯）</div>
-    
-    <div id="transcript" class="voice-text">「つけて / けして」「赤 / 青 / 緑 / 白」と話してください</div>
+    <div id="transcript" class="voice-text">読み込み中...</div>
 
-    <button id="mic-btn" class="btn-mic">🎤 音声認識スタート</button>
+    <button id="mic-btn" class="btn-mic" type="button">🎤 音声認識スタート</button>
 
     <div class="btn-group">
-      <button class="btn-on" onclick="setLed(1)">💡 ON</button>
-      <button class="btn-off" onclick="setLed(0)">🌙 OFF</button>
+      <button id="btn-on" class="btn-on" type="button">💡 ON</button>
+      <button id="btn-off" class="btn-off" type="button">🌙 OFF</button>
     </div>
 
     <div class="color-grid">
-      <button class="btn-red" onclick="setColor('red')">🔴 赤にする</button>
-      <button class="btn-blue" onclick="setColor('blue')">🔵 青にする</button>
-      <button class="btn-green" onclick="setColor('green')">🟢 緑にする</button>
-      <button class="btn-white" onclick="setColor('white')">⚪ 白にする</button>
+      <button id="btn-red" class="btn-red" type="button">🔴 赤にする</button>
+      <button id="btn-blue" class="btn-blue" type="button">🔵 青にする</button>
+      <button id="btn-green" class="btn-green" type="button">🟢 緑にする</button>
+      <button id="btn-white" class="btn-white" type="button">⚪ 白にする</button>
     </div>
   </div>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyBE7Vif9HqCAjIDlmBeL5pXQZZAt0yAhlA",
-      authDomain: "esp32-22153.firebaseapp.com",
-      databaseURL: "https://esp32-22153-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "esp32-22153",
-      storageBucket: "esp32-22153.firebasestorage.app",
-      messagingSenderId: "410683779282",
-      appId: "1:410683779282:web:50763c2f894903cb13a50b"
+    // 画面内でJavaScriptエラーが起きたら赤文字で画面に表示する安全装置
+    window.onerror = function(msg, url, line) {
+      document.getElementById('transcript').textContent = "プログラムエラー(" + line + "行目): " + msg;
+      document.getElementById('transcript').style.color = "red";
     };
 
-    let ledRef = null;
-    let colorRef = null;
     const transcriptEl = document.getElementById('transcript');
+    const statusEl = document.getElementById('status');
+    const charaEl = document.getElementById('chara');
     const micBtn = document.getElementById('mic-btn');
-
-    try {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      ledRef = firebase.database().ref('/led_status');
-      colorRef = firebase.database().ref('/led_color');
-    } catch (e) {
-      transcriptEl.textContent = "Firebase初期化エラー: " + e.message;
-      transcriptEl.style.color = "#d32f2f";
-    }
 
     let currentStatus = 0;
     let currentColor = 'white';
 
     function updateUI() {
-      const statusEl = document.getElementById('status');
-      const charaEl = document.getElementById('chara');
-      
-      document.body.classList.remove("light-on", "color-red", "color-blue", "color-green", "color-rainbow");
-      charaEl.classList.remove("on", "red", "blue", "green", "rainbow");
+      document.body.className = "";
+      charaEl.className = "chara-img";
 
       if (currentStatus === 1) {
         document.body.classList.add("light-on");
         charaEl.classList.add("on");
-
         if (currentColor === 'red') {
           statusEl.textContent = "ON（赤色点灯）";
           statusEl.style.color = "#d32f2f";
-          document.body.classList.add("color-red");
-          charaEl.classList.add("red");
-        } else if (currentColor === 'blue') {
-          statusEl.textContent = "ON（青色点灯）";
-          statusEl.style.color = "#1976d2";
-          document.body.classList.add("color-blue");
-          charaEl.classList.add("blue");
-        } else if (currentColor === 'green') {
-          statusEl.textContent = "ON（緑色点灯）";
-          statusEl.style.color = "#388e3c";
-          document.body.classList.add("color-green");
-          charaEl.classList.add("green");
-        } else if (currentColor === 'rainbow') {
-          statusEl.textContent = "✨ ON（レインボー）✨";
-          statusEl.style.color = "#9c27b0";
-          document.body.classList.add("color-rainbow");
-          charaEl.classList.add("rainbow");
-        } else {
-          statusEl.textContent = "ON（白色点灯）";
-          statusEl.style.color = "#f57c00";
-        }
-      } else {
-        statusEl.textContent = "OFF（消灯）";
-        statusEl.style.color = "#546e7a";
-      }
-    }
-
-    function setLed(val) {
-      currentStatus = val;
-      updateUI();
-      if (ledRef) {
-        ledRef.set(val).catch((err) => {
-          transcriptEl.textContent = "Firebase送信エラー: " + err.message;
-          transcriptEl.style.color = "#d32f2f";
-        });
-      }
-    }
-
-    function setColor(colorName) {
-      currentStatus = 1;
-      currentColor = colorName;
-      updateUI();
-      if (ledRef && colorRef) {
-        ledRef.set(1).catch((err) => {
-          transcriptEl.textContent = "Firebase送信エラー: " + err.message;
-          transcriptEl.style.color = "#d32f2f";
-        });
-        colorRef.set(colorName).catch((err) => {
-          transcriptEl.textContent = "Firebase色送信エラー: " + err.message;
-          transcriptEl.style.color = "#d32f2f";
-        });
-      }
-    }
-
-    if (ledRef) {
-      ledRef.on('value', (snapshot) => {
-        const val = snapshot.val();
-        if (val !== null) {
-          currentStatus = val;
-          updateUI();
-        }
-      }, (error) => {
-        transcriptEl.textContent = "Firebase読込エラー: " + error.message;
-        transcriptEl.style.color = "#d32f2f";
-      });
-    }
-
-    if (colorRef) {
-      colorRef.on('value', (snapshot) => {
-        const val = snapshot.val();
-        if (val !== null) {
-          currentColor = val;
-          updateUI();
-        }
-      });
-    }
-
-    // --- 音声認識の処理 ---
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      transcriptEl.textContent = "⚠️ このブラウザは非対応です。Safari または Chrome で開いてください。";
-      transcriptEl.style.color = "#d32f2f";
-    } else {
-      let recognition = null;
-      let isListening = false;
-
-      function matchSingleText(rawText) {
-        if (!rawText) return null;
-        const cleanText = rawText.replace(/[\s 。、！？!?.,]/g, "").toLowerCase();
-
-        // 1. 秘密の合言葉（ルーモス）→ レインボー点灯
-        if (
-          cleanText.includes("ルーモス") || cleanText.includes("るーもす") || cleanText.includes("lumos")
-        ) {
-          return { type: 'color', value: 'rainbow', label: '✨ 秘密の合言葉！レインボーに点灯' };
-        }
-        // 2. 赤
-        if (
-          cleanText.includes("赤") || cleanText.includes("あか
+          document.body.
