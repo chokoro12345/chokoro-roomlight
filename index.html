@@ -24,14 +24,20 @@
     body.light-on.color-red { background-color: #ffebee; }
     body.light-on.color-blue { background-color: #e3f2fd; }
     body.light-on.color-green { background-color: #e8f5e9; }
-    body.light-on.color-rainbow { animation: rainbowBg 4s linear infinite; }
+
+    /* レインボーの速度を高速化（1.2秒で1周） */
+    body.light-on.color-rainbow {
+      transition: none;
+      animation: rainbowBg 1.2s linear infinite;
+    }
 
     @keyframes rainbowBg {
-      0% { background-color: #ffcdd2; }
-      25% { background-color: #fff9c4; }
-      50% { background-color: #c8e6c9; }
-      75% { background-color: #b3e5fc; }
-      100% { background-color: #ffcdd2; }
+      0%   { background-color: #ff8a80; }
+      20%  { background-color: #ffe57f; }
+      40%  { background-color: #b9f6ca; }
+      60%  { background-color: #80d8ff; }
+      80%  { background-color: #ea80fc; }
+      100% { background-color: #ff8a80; }
     }
 
     .card {
@@ -41,7 +47,20 @@
       padding: 24px 20px;
       border-radius: 24px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.6);
     }
+    body.light-on.color-rainbow .card {
+      animation: rainbowCard 1.2s linear infinite;
+    }
+
+    @keyframes rainbowCard {
+      0%   { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.6); border-color: #ff5252; }
+      25%  { box-shadow: 0 10px 35px rgba(255, 213, 79, 0.65); border-color: #ffd740; }
+      50%  { box-shadow: 0 10px 35px rgba(76, 175, 80, 0.6); border-color: #69f0ae; }
+      75%  { box-shadow: 0 10px 35px rgba(33, 150, 243, 0.6); border-color: #40c4ff; }
+      100% { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.6); border-color: #ff5252; }
+    }
+
     .chara-img {
       width: 120px;
       height: auto;
@@ -51,6 +70,17 @@
       transition: filter 0.3s;
     }
     .chara-img.on { filter: brightness(1.05) drop-shadow(0 0 15px gold); }
+    .chara-img.rainbow {
+      animation: rainbowAura 1.2s linear infinite;
+    }
+
+    @keyframes rainbowAura {
+      0%   { filter: brightness(1.1) drop-shadow(0 0 18px #ff5252); }
+      25%  { filter: brightness(1.1) drop-shadow(0 0 18px #ffd740); }
+      50%  { filter: brightness(1.1) drop-shadow(0 0 18px #69f0ae); }
+      75%  { filter: brightness(1.1) drop-shadow(0 0 18px #40c4ff); }
+      100% { filter: brightness(1.1) drop-shadow(0 0 18px #ff5252); }
+    }
 
     .status { font-size: 24px; font-weight: bold; margin: 8px 0; color: #546e7a; }
     .voice-text {
@@ -116,7 +146,6 @@
   </div>
 
   <script>
-    // 画面内でJavaScriptエラーが起きたら赤文字で画面に表示する安全装置
     window.onerror = function(msg, url, line) {
       document.getElementById('transcript').textContent = "プログラムエラー(" + line + "行目): " + msg;
       document.getElementById('transcript').style.color = "red";
@@ -153,6 +182,7 @@
           statusEl.textContent = "✨ ON（レインボー）✨";
           statusEl.style.color = "#9c27b0";
           document.body.classList.add("color-rainbow");
+          charaEl.classList.add("rainbow");
         } else {
           statusEl.textContent = "ON（白色点灯）";
           statusEl.style.color = "#f57c00";
@@ -163,7 +193,6 @@
       }
     }
 
-    // Firebase接続
     let ledRef = null;
     let colorRef = null;
     try {
@@ -204,7 +233,6 @@
       if (colorRef) colorRef.set(c);
     }
 
-    // ボタンのイベント登録
     document.getElementById('btn-on').onclick = () => setLed(1);
     document.getElementById('btn-off').onclick = () => setLed(0);
     document.getElementById('btn-red').onclick = () => setColor('red');
@@ -212,7 +240,6 @@
     document.getElementById('btn-green').onclick = () => setColor('green');
     document.getElementById('btn-white').onclick = () => setColor('white');
 
-    // 音声認識の初期化
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       transcriptEl.textContent = "準備完了（このブラウザは音声認識非対応です）";
