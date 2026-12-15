@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       text-align: center;
       margin: 0;
       padding: 25px 15px;
@@ -15,21 +15,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.8s ease;
+      /* 背景色だけを滑らかに変化させる（ドットの斜め移動を防止） */
+      transition: background-color 0.6s ease;
       background-color: #141829;
       background-image: 
-        radial-gradient(circle at 20% 20%, rgba(56, 182, 255, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(138, 100, 255, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 30%, rgba(56, 182, 255, 0.18) 0%, transparent 65%),
         radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px);
-      background-size: 100% 100%, 100% 100%, 36px 36px;
+      background-size: 100% 100%, 36px 36px;
     }
     body.light-on {
       background-color: #fef9e7;
       background-image: 
-        radial-gradient(circle at 50% 30%, rgba(255, 223, 100, 0.55) 0%, transparent 60%),
-        radial-gradient(circle at 85% 20%, rgba(56, 182, 255, 0.25) 0%, transparent 50%),
+        radial-gradient(circle at 50% 30%, rgba(255, 223, 100, 0.55) 0%, transparent 65%),
         radial-gradient(rgba(255, 193, 7, 0.35) 2px, transparent 2px);
-      background-size: 100% 100%, 100% 100%, 36px 36px;
+      background-size: 100% 100%, 36px 36px;
     }
     body.light-on.color-red {
       background-color: #ffebee;
@@ -99,7 +98,10 @@
     .voice-text {
       font-size: 13.5px;
       color: #444;
-      min-height: 24px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin: 10px 0;
       background: #f0f4f8;
       padding: 10px;
@@ -236,10 +238,7 @@
     function setLed(val) {
       currentStatus = val;
       updateUI();
-      ledRef.set(val).catch((error) => {
-        transcriptEl.textContent = "Firebase送信エラー: " + error.message;
-        transcriptEl.style.color = "#d32f2f";
-      });
+      ledRef.set(val);
     }
 
     function setColor(colorName) {
@@ -266,29 +265,51 @@
       }
     });
 
-    // --- 音声認識の処理（スマホ対応強化版） ---
+    // --- 音声認識の処理（Windows Chrome/Edge対応・リアルタイム表示版） ---
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      transcriptEl.textContent = "⚠️ このブラウザは音声認識に非対応です。SafariまたはChromeで開いてください。";
+      transcriptEl.textContent = "⚠️ このブラウザは非対応です。Google Chrome または Microsoft Edge で開いてください。";
       transcriptEl.style.color = "#d32f2f";
-      micBtn.disabled = true;
-      micBtn.style.opacity = "0.5";
     } else {
       let recognition = null;
       let isListening = false;
 
+      function executeCommand(text) {
+        const lowerText = text.toLowerCase();
+
+        if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
+          setColor('red');
+        } else if (lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
+          setColor('blue');
+        } else if (lowerText.includes("緑") || lowerText.includes("みどり") || lowerText.includes("グリーン") || lowerText.includes("green")) {
+          setColor('green');
+        } else if (lowerText.includes("白") || lowerText.includes("しろ") || lowerText.includes("ホワイト") || lowerText.includes("white") || lowerText.includes("通常") || lowerText.includes("戻して")) {
+          setColor('white');
+        } else if (
+          lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
+          lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
+          lowerText.includes("点灯") || lowerText.includes("光らせ")
+        ) {
+          setLed(1);
+        } else if (
+          lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
+          lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
+          lowerText.includes("off") || lowerText.includes("消灯")
+        ) {
+          setLed(0);
+        }
+      }
+
       micBtn.addEventListener('click', () => {
-        // すでに聞き取り中なら停止
         if (isListening && recognition) {
           recognition.stop();
           return;
         }
 
-        // 毎回新しくインスタンスを作ることでスマホの固まりを防ぐ
         recognition = new SpeechRecognition();
         recognition.lang = 'ja-JP';
-        recognition.interimResults = false;
+        recognition.interimResults = true; // 喋っている途中もリアルタイム表示
         recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
@@ -296,36 +317,32 @@
           micBtn.textContent = "🔴 聞き取り中... 話してください";
           micBtn.classList.add("listening");
           transcriptEl.style.color = "#0288d1";
-          transcriptEl.textContent = "マイク起動中... 声を出してください";
+          transcriptEl.textContent = "🎤 マイク待機中... 声を出してください";
+        };
+
+        recognition.onspeechstart = () => {
+          transcriptEl.textContent = "🔊 声を検知しました！そのまま話してください...";
         };
 
         recognition.onresult = (event) => {
-          const text = event.results[0][0].transcript;
-          transcriptEl.style.color = "#333";
-          transcriptEl.textContent = "認識結果: 「" + text + "」";
+          let interimText = '';
+          let finalText = '';
 
-          const lowerText = text.toLowerCase();
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+              finalText += event.results[i][0].transcript;
+            } else {
+              interimText += event.results[i][0].transcript;
+            }
+          }
 
-          if (lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("レッド") || lowerText.includes("red")) {
-            setColor('red');
-          } else if (lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("ブルー") || lowerText.includes("blue")) {
-            setColor('blue');
-          } else if (lowerText.includes("緑") || lowerText.includes("みどり") || lowerText.includes("グリーン") || lowerText.includes("green")) {
-            setColor('green');
-          } else if (lowerText.includes("白") || lowerText.includes("しろ") || lowerText.includes("ホワイト") || lowerText.includes("white") || lowerText.includes("通常") || lowerText.includes("戻して")) {
-            setColor('white');
-          } else if (
-            lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
-            lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
-            lowerText.includes("点灯") || lowerText.includes("光らせ")
-          ) {
-            setLed(1);
-          } else if (
-            lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
-            lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
-            lowerText.includes("off") || lowerText.includes("消灯")
-          ) {
-            setLed(0);
+          if (finalText) {
+            transcriptEl.style.color = "#2e7d32";
+            transcriptEl.textContent = "認識確定: 「" + finalText + "」";
+            executeCommand(finalText);
+          } else if (interimText) {
+            transcriptEl.style.color = "#555";
+            transcriptEl.textContent = "聞き取り中: 「" + interimText + "...」";
           }
         };
 
@@ -341,12 +358,11 @@
           micBtn.classList.remove("listening");
           transcriptEl.style.color = "#d32f2f";
 
-          // エラー原因を分かりやすく日本語表示
           const errorMessages = {
-            'not-allowed': 'マイクの使用が拒否されています。ブラウザの設定でマイクを「許可」にしてください。',
-            'no-speech': '音声が聞き取れませんでした。もう一度ボタンを押して話してください。',
-            'network': 'ネットワークエラーです（iPhoneの場合は「設定＞一般＞キーボード＞音声入力」をオンにしてください）。',
-            'service-not-allowed': 'このブラウザでは音声認識が制限されています。SafariかChromeで開いてください。'
+            'not-allowed': 'マイクがブロックされています。URLバー左の鍵アイコンからマイクを「許可」にしてください。',
+            'no-speech': '声が聞こえませんでした。Windowsの「設定＞システム＞サウンド」でマイクが反応しているか確認してください。',
+            'audio-capture': 'マイクが見つかりません。PCにマイクが接続されているか確認してください。',
+            'network': 'ネットワークエラーです（Google Chromeをお使いください）。'
           };
           transcriptEl.textContent = "⚠️ " + (errorMessages[event.error] || "エラー: " + event.error);
         };
