@@ -281,4 +281,201 @@
         }
       } else {
         statusEl.textContent = "OFF（消灯）";
-        statusEl.style.color = "#546e7
+        statusEl.style.color = "#546e7a";
+      }
+    }
+
+    function setLed(val) {
+      currentStatus = val;
+      updateUI();
+      ledRef.set(val);
+    }
+
+    function setColor(colorName) {
+      currentStatus = 1;
+      currentColor = colorName;
+      updateUI();
+      ledRef.set(1);
+      colorRef.set(colorName);
+    }
+
+    ledRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (val !== null) {
+        currentStatus = val;
+        updateUI();
+      }
+    });
+
+    colorRef.on('value', (snapshot) => {
+      const val = snapshot.val();
+      if (val !== null) {
+        currentColor = val;
+        updateUI();
+      }
+    });
+
+    // --- 音声認識の処理 ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      transcriptEl.textContent = "⚠️ このブラウザは非対応です。Safari または Chrome で開いてください。";
+      transcriptEl.style.color = "#d32f2f";
+    } else {
+      let recognition = null;
+      let isListening = false;
+
+      function matchSingleText(rawText) {
+        if (!rawText) return null;
+        const cleanText = rawText.replace(/[\s 。、！？!?.,]/g, "").toLowerCase();
+
+        // 1. レインボー（ルーモス）
+        if (
+          cleanText.includes("ルーモス") || cleanText.includes("るーもす") || cleanText.includes("lumos") ||
+          cleanText.includes("レインボー") || cleanText.includes("れいんぼー") || cleanText.includes("rainbow") ||
+          cleanText.includes("虹色") || cleanText.includes("にじいろ") || cleanText.includes("虹")
+        ) {
+          return { type: 'color', value: 'rainbow', label: 'レインボーに点灯' };
+        }
+        // 2. 赤
+        if (
+          cleanText.includes("赤") || cleanText.includes("あか") || cleanText.includes("垢") ||
+          cleanText.includes("レッド") || cleanText.includes("red")
+        ) {
+          return { type: 'color', value: 'red', label: '赤色に変更' };
+        }
+        // 3. 青
+        if (
+          cleanText.includes("青") || cleanText.includes("あお") || cleanText.includes("亜鉛") ||
+          cleanText.includes("ブルー") || cleanText.includes("blue")
+        ) {
+          return { type: 'color', value: 'blue', label: '青色に変更' };
+        }
+        // 4. 緑
+        if (
+          cleanText.includes("緑") || cleanText.includes("みどり") ||
+          cleanText.includes("グリーン") || cleanText.includes("green")
+        ) {
+          return { type: 'color', value: 'green', label: '緑色に変更' };
+        }
+        // 5. 白
+        if (
+          cleanText.includes("白") || cleanText.includes("しろ") || cleanText.includes("城") ||
+          cleanText.includes("ホワイト") || cleanText.includes("white") ||
+          cleanText.includes("通常") || cleanText.includes("戻して") || cleanText.includes("もどして")
+        ) {
+          return { type: 'color', value: 'white', label: '白色に変更' };
+        }
+        // 6. 点灯（ON）
+        if (
+          cleanText.includes("つけて") || cleanText.includes("付け") || cleanText.includes("点け") ||
+          cleanText.includes("オン") || cleanText.includes("on") || 
+          cleanText.includes("点灯") || cleanText.includes("光らせ") || cleanText.includes("ひからせ") ||
+          cleanText.includes("ただいま") || cleanText.includes("只今") || cleanText.includes("明るく")
+        ) {
+          return { type: 'power', value: 1, label: 'LED点灯' };
+        }
+        // 7. 消灯（OFF）
+        if (
+          cleanText.includes("ノックス") || cleanText.includes("のっくす") || cleanText.includes("nox") || cleanText.includes("knocks") ||
+          cleanText.includes("けして") || cleanText.includes("消して") || cleanText.includes("消し") ||
+          cleanText.includes("オフ") || cleanText.includes("off") || cleanText.includes("消灯") ||
+          cleanText.includes("おやすみ") || cleanText.includes("いってきます") || cleanText.includes("行ってきます") ||
+          cleanText.includes("暗く")
+        ) {
+          return { type: 'power', value: 0, label: 'LED消灯' };
+        }
+
+        return null;
+      }
+
+      function findCommandFromAlternatives(alternativeList) {
+        for (let i = 0; i < alternativeList.length; i++) {
+          const text = alternativeList[i].transcript;
+          const cmd = matchSingleText(text);
+          if (cmd) {
+            return { cmd, matchedText: text };
+          }
+        }
+        return null;
+      }
+
+      micBtn.addEventListener('click', () => {
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'ja-JP';
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        recognition.maxAlternatives = 5;
+
+        let commandDone = false;
+
+        recognition.onstart = () => {
+          isListening = true;
+          commandDone = false;
+          micBtn.textContent = "🔴 聞き取り中...（タップで停止）";
+          micBtn.classList.add("listening");
+          transcriptEl.style.color = "#0288d1";
+          transcriptEl.textContent = "🎤 マイク起動中... 話しかけてください";
+        };
+
+        recognition.onresult = (event) => {
+          if (commandDone) return;
+
+          const latestResult = event.results[event.results.length - 1];
+          const primaryText = latestResult[0].transcript;
+
+          const found = findCommandFromAlternatives(latestResult);
+          if (found) {
+            commandDone = true;
+            if (found.cmd.type === 'color') {
+              setColor(found.cmd.value);
+            } else {
+              setLed(found.cmd.value);
+            }
+            transcriptEl.style.color = "#2e7d32";
+            transcriptEl.textContent = `✅ ${found.cmd.label}（「${found.matchedText}」）`;
+            recognition.stop();
+            return;
+          }
+
+          if (latestResult.isFinal) {
+            transcriptEl.style.color = "#e65100";
+            transcriptEl.textContent = `聞き取り: 「${primaryText}」（続けてコマンドを話せます）`;
+          } else {
+            transcriptEl.style.color = "#555";
+            transcriptEl.textContent = `聞き取り中: 「${primaryText}...」`;
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          micBtn.textContent = "🎤 音声認識スタート";
+          micBtn.classList.remove("listening");
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error === 'no-speech') return;
+          isListening = false;
+          micBtn.textContent = "🎤 音声認識スタート";
+          micBtn.classList.remove("listening");
+          transcriptEl.style.color = "#d32f2f";
+          transcriptEl.textContent = "⚠️ 音声エラー: " + event.error;
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          transcriptEl.style.color = "#d32f2f";
+          transcriptEl.textContent = "起動エラー: " + err.message;
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
