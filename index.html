@@ -161,7 +161,7 @@
 
     <div id="status" class="status">待機中...</div>
     
-    <div id="transcript" class="voice-text">「赤くして / 青にして / 緑にして / 白くして」と話してください</div>
+    <div id="transcript" class="voice-text">「ただいま / つけて」「赤にして / 青にして」と話してください</div>
 
     <button id="mic-btn" class="btn-mic">🎤 音声認識スタート</button>
 
@@ -264,7 +264,7 @@
       }
     });
 
-    // --- 音声認識の処理 ---
+    // --- 音声認識の処理（確定前終了フォールバック付き） ---
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
@@ -273,57 +273,71 @@
     } else {
       let recognition = null;
       let isListening = false;
+      let latestHeardText = ""; // 最後に聞き取った文字を保持
+      let isExecuted = false;   // 二重実行防止フラグ
 
-      function executeCommand(text) {
-        const lowerText = text.toLowerCase();
+      function executeCommand(rawText) {
+        if (!rawText || isExecuted) return false;
 
-        // 1. 色の判定（誤変換やフレーズにも幅広く対応）
+        // 空白・句読点・記号を削除して小文字に統一
+        const cleanText = rawText.replace(/[\s 。、！？!?.,]/g, "").toLowerCase();
+
+        // 1. 色の判定
         if (
-          lowerText.includes("赤") || lowerText.includes("あか") || lowerText.includes("垢") ||
-          lowerText.includes("レッド") || lowerText.includes("red")
+          cleanText.includes("赤") || cleanText.includes("あか") || cleanText.includes("垢") ||
+          cleanText.includes("レッド") || cleanText.includes("red")
         ) {
+          isExecuted = true;
           setColor('red');
           return true;
         } 
         if (
-          lowerText.includes("青") || lowerText.includes("あお") || lowerText.includes("亜鉛") ||
-          lowerText.includes("ブルー") || lowerText.includes("blue")
+          cleanText.includes("青") || cleanText.includes("あお") || cleanText.includes("亜鉛") ||
+          cleanText.includes("ブルー") || cleanText.includes("blue")
         ) {
+          isExecuted = true;
           setColor('blue');
           return true;
         } 
         if (
-          lowerText.includes("緑") || lowerText.includes("みどり") ||
-          lowerText.includes("グリーン") || lowerText.includes("green")
+          cleanText.includes("緑") || cleanText.includes("みどり") ||
+          cleanText.includes("グリーン") || cleanText.includes("green")
         ) {
+          isExecuted = true;
           setColor('green');
           return true;
         } 
         if (
-          lowerText.includes("白") || lowerText.includes("しろ") || lowerText.includes("城") ||
-          lowerText.includes("ホワイト") || lowerText.includes("white") ||
-          lowerText.includes("通常") || lowerText.includes("戻して")
+          cleanText.includes("白") || cleanText.includes("しろ") || cleanText.includes("城") ||
+          cleanText.includes("ホワイト") || cleanText.includes("white") ||
+          cleanText.includes("通常") || cleanText.includes("戻して")
         ) {
+          isExecuted = true;
           setColor('white');
           return true;
         }
 
-        // 2. 点灯キーワード（「ただいま」にも対応）
+        // 2. 点灯キーワード
         if (
-          lowerText.includes("ルーモス") || lowerText.includes("るーもす") || lowerText.includes("lumos") ||
-          lowerText.includes("つけて") || lowerText.includes("オン") || lowerText.includes("on") || 
-          lowerText.includes("点灯") || lowerText.includes("光らせ") || lowerText.includes("ただいま")
+          cleanText.includes("ルーモス") || cleanText.includes("るーもす") || cleanText.includes("lumos") ||
+          cleanText.includes("つけて") || cleanText.includes("付け") || cleanText.includes("点け") ||
+          cleanText.includes("オン") || cleanText.includes("on") || 
+          cleanText.includes("点灯") || cleanText.includes("光らせ") ||
+          cleanText.includes("ただいま") || cleanText.includes("只今")
         ) {
+          isExecuted = true;
           setLed(1);
           return true;
         } 
 
-        // 3. 消灯キーワード（「おやすみ」「いってきます」にも対応）
+        // 3. 消灯キーワード
         if (
-          lowerText.includes("ノックス") || lowerText.includes("のっくす") || lowerText.includes("nox") || lowerText.includes("knocks") ||
-          lowerText.includes("けして") || lowerText.includes("消して") || lowerText.includes("オフ") || 
-          lowerText.includes("off") || lowerText.includes("消灯") || lowerText.includes("おやすみ") || lowerText.includes("いってきます")
+          cleanText.includes("ノックス") || cleanText.includes("のっくす") || cleanText.includes("nox") || cleanText.includes("knocks") ||
+          cleanText.includes("けして") || cleanText.includes("消して") || cleanText.includes("オフ") || 
+          cleanText.includes("off") || cleanText.includes("消灯") ||
+          cleanText.includes("おやすみ") || cleanText.includes("いってきます") || cleanText.includes("行ってきます")
         ) {
+          isExecuted = true;
           setLed(0);
           return true;
         }
@@ -336,6 +350,9 @@
           recognition.stop();
           return;
         }
+
+        latestHeardText = "";
+        isExecuted = false;
 
         recognition = new SpeechRecognition();
         recognition.lang = 'ja-JP';
@@ -363,24 +380,38 @@
           }
 
           if (finalText) {
+            latestHeardText = finalText;
             const matched = executeCommand(finalText);
             if (matched) {
               transcriptEl.style.color = "#2e7d32";
               transcriptEl.textContent = "✅ 実行: 「" + finalText + "」";
             } else {
               transcriptEl.style.color = "#e65100";
-              transcriptEl.textContent = "❓ 認識文字: 「" + finalText + "」（コマンド対象外）";
+              transcriptEl.textContent = "❓ 認識文字: 「" + finalText + "」（対象外）";
             }
           } else if (interimText) {
+            latestHeardText = interimText;
             transcriptEl.style.color = "#555";
             transcriptEl.textContent = "聞き取り中: 「" + interimText + "...」";
           }
         };
 
+        // マイクが終了した瞬間、まだ未実行なら最後の聞き取り文字で判定して実行する
         recognition.onend = () => {
           isListening = false;
           micBtn.textContent = "🎤 音声認識スタート";
           micBtn.classList.remove("listening");
+
+          if (!isExecuted && latestHeardText) {
+            const matched = executeCommand(latestHeardText);
+            if (matched) {
+              transcriptEl.style.color = "#2e7d32";
+              transcriptEl.textContent = "✅ 実行: 「" + latestHeardText + "」";
+            } else {
+              transcriptEl.style.color = "#e65100";
+              transcriptEl.textContent = "❓ 認識文字: 「" + latestHeardText + "」（対象外）";
+            }
+          }
         };
 
         recognition.onerror = (event) => {
