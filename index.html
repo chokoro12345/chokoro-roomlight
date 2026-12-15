@@ -50,6 +50,23 @@
         radial-gradient(rgba(76, 175, 80, 0.3) 2px, transparent 2px);
       background-size: 100% 100%, 36px 36px;
     }
+    /* レインボー（ルーモス）点灯時の背景アニメーション */
+    body.light-on.color-rainbow {
+      animation: rainbowBg 4s linear infinite;
+      background-image: 
+        radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.65) 0%, transparent 65%),
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2px);
+      background-size: 100% 100%, 36px 36px;
+    }
+
+    @keyframes rainbowBg {
+      0%   { background-color: #ffcdd2; }
+      20%  { background-color: #fff9c4; }
+      40%  { background-color: #c8e6c9; }
+      60%  { background-color: #b3e5fc; }
+      80%  { background-color: #e1bee7; }
+      100% { background-color: #ffcdd2; }
+    }
 
     .card {
       background: rgba(255, 255, 255, 0.92);
@@ -66,18 +83,29 @@
     body.light-on.color-red .card { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.4); border-color: #ef9a9a; }
     body.light-on.color-blue .card { box-shadow: 0 10px 35px rgba(33, 150, 243, 0.4); border-color: #90caf9; }
     body.light-on.color-green .card { box-shadow: 0 10px 35px rgba(76, 175, 80, 0.4); border-color: #a5d6a7; }
+    body.light-on.color-rainbow .card {
+      animation: rainbowCard 4s linear infinite;
+    }
+
+    @keyframes rainbowCard {
+      0%   { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.5); border-color: #ef9a9a; }
+      25%  { box-shadow: 0 10px 35px rgba(255, 213, 79, 0.55); border-color: #ffe082; }
+      50%  { box-shadow: 0 10px 35px rgba(76, 175, 80, 0.5); border-color: #a5d6a7; }
+      75%  { box-shadow: 0 10px 35px rgba(33, 150, 243, 0.5); border-color: #90caf9; }
+      100% { box-shadow: 0 10px 35px rgba(244, 67, 54, 0.5); border-color: #ef9a9a; }
+    }
 
     h2 { margin: 0 0 8px; font-size: 19px; color: #333; letter-spacing: 0.05em; }
     .chara-wrapper {
       position: relative;
-      height: 140px;
+      height: 135px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 4px 0;
     }
     .chara-img {
-      width: 125px;
+      width: 120px;
       height: auto;
       transition: filter 0.4s ease, transform 0.4s ease;
       filter: brightness(0.75);
@@ -87,17 +115,28 @@
     .chara-img.on.red { filter: brightness(1.05) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
     .chara-img.on.blue { filter: brightness(1.05) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95)); }
     .chara-img.on.green { filter: brightness(1.05) drop-shadow(0 0 18px rgba(76, 175, 80, 0.95)); }
+    .chara-img.on.rainbow {
+      animation: float 3.2s ease-in-out infinite, rainbowAura 3s linear infinite;
+    }
+
+    @keyframes rainbowAura {
+      0%   { filter: brightness(1.08) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
+      25%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(255, 215, 0, 0.95)); }
+      50%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(76, 175, 80, 0.95)); }
+      75%  { filter: brightness(1.08) drop-shadow(0 0 18px rgba(33, 150, 243, 0.95)); }
+      100% { filter: brightness(1.08) drop-shadow(0 0 18px rgba(244, 67, 54, 0.95)); }
+    }
 
     @keyframes float {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-7px); }
     }
 
-    .status { font-size: 24px; font-weight: bold; margin: 6px 0; color: #666; }
+    .status { font-size: 23px; font-weight: bold; margin: 6px 0; color: #666; }
     .voice-text {
-      font-size: 13.5px;
+      font-size: 13px;
       color: #444;
-      min-height: 44px;
+      min-height: 46px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -110,9 +149,9 @@
     }
 
     button {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
-      padding: 13px 14px;
+      padding: 12px 14px;
       border: none;
       border-radius: 14px;
       cursor: pointer;
@@ -144,6 +183,11 @@
     .btn-blue { background: linear-gradient(135deg, #42a5f5, #1976d2); box-shadow: 0 3px 8px rgba(25, 118, 210, 0.3); }
     .btn-green { background: linear-gradient(135deg, #66bb6a, #388e3c); box-shadow: 0 3px 8px rgba(56, 142, 60, 0.3); }
     .btn-white { background: linear-gradient(135deg, #ffffff, #eceff1); color: #37474f; border: 1px solid #cfd8dc; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1); }
+    .btn-rainbow {
+      background: linear-gradient(90deg, #ff5252, #ffb74d, #81c784, #4fc3f7, #ba68c8);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 3px 10px rgba(186, 104, 200, 0.35);
+    }
   </style>
 
   <!-- Firebase SDK -->
@@ -161,7 +205,7 @@
 
     <div id="status" class="status">待機中...</div>
     
-    <div id="transcript" class="voice-text">「ただいま / つけて」「赤にして / 青にして」と話してください</div>
+    <div id="transcript" class="voice-text">「ルーモス（虹色）」「赤 / 青 / 緑 / 白」と話してください</div>
 
     <button id="mic-btn" class="btn-mic">🎤 音声認識スタート</button>
 
@@ -176,6 +220,8 @@
       <button class="btn-green" onclick="setColor('green')">🟢 緑にする</button>
       <button class="btn-white" onclick="setColor('white')">⚪ 白にする</button>
     </div>
+
+    <button class="btn-rainbow" onclick="setColor('rainbow')">🌈 レインボー（ルーモス）</button>
   </div>
 
   <script>
@@ -202,8 +248,8 @@
       const statusEl = document.getElementById('status');
       const charaEl = document.getElementById('chara');
       
-      document.body.classList.remove("light-on", "color-red", "color-blue", "color-green");
-      charaEl.classList.remove("on", "red", "blue", "green");
+      document.body.classList.remove("light-on", "color-red", "color-blue", "color-green", "color-rainbow");
+      charaEl.classList.remove("on", "red", "blue", "green", "rainbow");
 
       if (currentStatus === 1) {
         document.body.classList.add("light-on");
@@ -224,213 +270,15 @@
           statusEl.style.color = "#388e3c";
           document.body.classList.add("color-green");
           charaEl.classList.add("green");
+        } else if (currentColor === 'rainbow') {
+          statusEl.textContent = "✨ ON（レインボー）✨";
+          statusEl.style.color = "#9c27b0";
+          document.body.classList.add("color-rainbow");
+          charaEl.classList.add("rainbow");
         } else {
           statusEl.textContent = "ON（白色点灯）";
           statusEl.style.color = "#f57c00";
         }
       } else {
         statusEl.textContent = "OFF（消灯）";
-        statusEl.style.color = "#546e7a";
-      }
-    }
-
-    function setLed(val) {
-      currentStatus = val;
-      updateUI();
-      ledRef.set(val);
-    }
-
-    function setColor(colorName) {
-      currentStatus = 1;
-      currentColor = colorName;
-      updateUI();
-      ledRef.set(1);
-      colorRef.set(colorName);
-    }
-
-    ledRef.on('value', (snapshot) => {
-      const val = snapshot.val();
-      if (val !== null) {
-        currentStatus = val;
-        updateUI();
-      }
-    });
-
-    colorRef.on('value', (snapshot) => {
-      const val = snapshot.val();
-      if (val !== null) {
-        currentColor = val;
-        updateUI();
-      }
-    });
-
-    // --- 音声認識の処理（確定前終了フォールバック付き） ---
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      transcriptEl.textContent = "⚠️ このブラウザは非対応です。Safari または Chrome で開いてください。";
-      transcriptEl.style.color = "#d32f2f";
-    } else {
-      let recognition = null;
-      let isListening = false;
-      let latestHeardText = ""; // 最後に聞き取った文字を保持
-      let isExecuted = false;   // 二重実行防止フラグ
-
-      function executeCommand(rawText) {
-        if (!rawText || isExecuted) return false;
-
-        // 空白・句読点・記号を削除して小文字に統一
-        const cleanText = rawText.replace(/[\s 。、！？!?.,]/g, "").toLowerCase();
-
-        // 1. 色の判定
-        if (
-          cleanText.includes("赤") || cleanText.includes("あか") || cleanText.includes("垢") ||
-          cleanText.includes("レッド") || cleanText.includes("red")
-        ) {
-          isExecuted = true;
-          setColor('red');
-          return true;
-        } 
-        if (
-          cleanText.includes("青") || cleanText.includes("あお") || cleanText.includes("亜鉛") ||
-          cleanText.includes("ブルー") || cleanText.includes("blue")
-        ) {
-          isExecuted = true;
-          setColor('blue');
-          return true;
-        } 
-        if (
-          cleanText.includes("緑") || cleanText.includes("みどり") ||
-          cleanText.includes("グリーン") || cleanText.includes("green")
-        ) {
-          isExecuted = true;
-          setColor('green');
-          return true;
-        } 
-        if (
-          cleanText.includes("白") || cleanText.includes("しろ") || cleanText.includes("城") ||
-          cleanText.includes("ホワイト") || cleanText.includes("white") ||
-          cleanText.includes("通常") || cleanText.includes("戻して")
-        ) {
-          isExecuted = true;
-          setColor('white');
-          return true;
-        }
-
-        // 2. 点灯キーワード
-        if (
-          cleanText.includes("ルーモス") || cleanText.includes("るーもす") || cleanText.includes("lumos") ||
-          cleanText.includes("つけて") || cleanText.includes("付け") || cleanText.includes("点け") ||
-          cleanText.includes("オン") || cleanText.includes("on") || 
-          cleanText.includes("点灯") || cleanText.includes("光らせ") ||
-          cleanText.includes("ただいま") || cleanText.includes("只今")
-        ) {
-          isExecuted = true;
-          setLed(1);
-          return true;
-        } 
-
-        // 3. 消灯キーワード
-        if (
-          cleanText.includes("ノックス") || cleanText.includes("のっくす") || cleanText.includes("nox") || cleanText.includes("knocks") ||
-          cleanText.includes("けして") || cleanText.includes("消して") || cleanText.includes("オフ") || 
-          cleanText.includes("off") || cleanText.includes("消灯") ||
-          cleanText.includes("おやすみ") || cleanText.includes("いってきます") || cleanText.includes("行ってきます")
-        ) {
-          isExecuted = true;
-          setLed(0);
-          return true;
-        }
-
-        return false;
-      }
-
-      micBtn.addEventListener('click', () => {
-        if (isListening && recognition) {
-          recognition.stop();
-          return;
-        }
-
-        latestHeardText = "";
-        isExecuted = false;
-
-        recognition = new SpeechRecognition();
-        recognition.lang = 'ja-JP';
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          isListening = true;
-          micBtn.textContent = "🔴 聞き取り中... 話してください";
-          micBtn.classList.add("listening");
-          transcriptEl.style.color = "#0288d1";
-          transcriptEl.textContent = "🎤 マイク待機中... 声を出してください";
-        };
-
-        recognition.onresult = (event) => {
-          let interimText = '';
-          let finalText = '';
-
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            if (event.results[i].isFinal) {
-              finalText += event.results[i][0].transcript;
-            } else {
-              interimText += event.results[i][0].transcript;
-            }
-          }
-
-          if (finalText) {
-            latestHeardText = finalText;
-            const matched = executeCommand(finalText);
-            if (matched) {
-              transcriptEl.style.color = "#2e7d32";
-              transcriptEl.textContent = "✅ 実行: 「" + finalText + "」";
-            } else {
-              transcriptEl.style.color = "#e65100";
-              transcriptEl.textContent = "❓ 認識文字: 「" + finalText + "」（対象外）";
-            }
-          } else if (interimText) {
-            latestHeardText = interimText;
-            transcriptEl.style.color = "#555";
-            transcriptEl.textContent = "聞き取り中: 「" + interimText + "...」";
-          }
-        };
-
-        // マイクが終了した瞬間、まだ未実行なら最後の聞き取り文字で判定して実行する
-        recognition.onend = () => {
-          isListening = false;
-          micBtn.textContent = "🎤 音声認識スタート";
-          micBtn.classList.remove("listening");
-
-          if (!isExecuted && latestHeardText) {
-            const matched = executeCommand(latestHeardText);
-            if (matched) {
-              transcriptEl.style.color = "#2e7d32";
-              transcriptEl.textContent = "✅ 実行: 「" + latestHeardText + "」";
-            } else {
-              transcriptEl.style.color = "#e65100";
-              transcriptEl.textContent = "❓ 認識文字: 「" + latestHeardText + "」（対象外）";
-            }
-          }
-        };
-
-        recognition.onerror = (event) => {
-          isListening = false;
-          micBtn.textContent = "🎤 音声認識スタート";
-          micBtn.classList.remove("listening");
-          transcriptEl.style.color = "#d32f2f";
-          transcriptEl.textContent = "⚠️ 音声エラー: " + event.error;
-        };
-
-        try {
-          recognition.start();
-        } catch (err) {
-          transcriptEl.style.color = "#d32f2f";
-          transcriptEl.textContent = "起動エラー: " + err.message;
-        }
-      });
-    }
-  </script>
-
-</body>
-</html>
+        statusEl.style.color = "#546e7
